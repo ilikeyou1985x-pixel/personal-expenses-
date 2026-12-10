@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة الدخل والمصروفات</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 24px auto; padding: 16px; }
+    input, select, button { width: 100%; padding: 10px; margin: 6px 0; font-size: 16px; }
+    .summary { background: #f4f4f4; padding: 12px; border-radius: 8px; margin: 12px 0; }
+    ul { padding-right: 20px; }
+  </style>
+</head>
+<body>
+  <h2>برنامج إدارة الدخل والمصروفات</h2>
+
+  <div class="summary">
+    <p>إجمالي الدخل: <strong id="income">0</strong></p>
+    <p>إجمالي المصروفات: <strong id="expense">0</strong></p>
+    <p>الرصيد الحالي: <strong id="balance">0</strong></p>
+  </div>
+
+  <select id="type">
+    <option value="income">إضافة دخل</option>
+    <option value="expense">إضافة مصروف</option>
+  </select>
+  <input id="amount" type="number" placeholder="المبلغ" />
+  <input id="note" type="text" placeholder="ملاحظة (اختياري)" />
+  <button onclick="addItem()">حفظ العملية</button>
+
+  <h3>العمليات المسجلة</h3>
+  <ul id="list"></ul>
+
+  <script>
+    let items = JSON.parse(localStorage.getItem("expenses_v1") || "[]");
+
+    function render() {
+      const income = items.filter(i => i.type === "income").reduce((s, i) => s + i.amount, 0);
+      const expense = items.filter(i => i.type === "expense").reduce((s, i) => s + i.amount, 0);
+      document.getElementById("income").textContent = income;
+      document.getElementById("expense").textContent = expense;
+      document.getElementById("balance").textContent = income - expense;
+
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+      items.slice().reverse().forEach(i => {
+        const li = document.createElement("li");
+        li.textContent = `${i.type === "income" ? "دخل" : "مصروف"}: ${i.amount} ${i.note ? "- " + i.note : ""}`;
+        list.appendChild(li);
+      });
+      localStorage.setItem("expenses_v1", JSON.stringify(items));
+    }
+
+    function addItem() {
+      const type = document.getElementById("type").value;
+      const amount = parseFloat(document.getElementById("amount").value);
+      const note = document.getElementById("note").value.trim();
+      if (!amount || amount <= 0) return;
+      items.push({ type, amount, note });
+      document.getElementById("amount").value = "";
+      document.getElementById("note").value = "";
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
