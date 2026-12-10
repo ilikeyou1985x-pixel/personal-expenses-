@@ -3,65 +3,586 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة الدخل والمصروفات</title>
+  <title>برنامج إدارة الدخل والمصروفات</title>
   <style>
-    body { font-family: sans-serif; max-width: 500px; margin: 24px auto; padding: 16px; }
-    input, select, button { width: 100%; padding: 10px; margin: 6px 0; font-size: 16px; }
-    .summary { background: #f4f4f4; padding: 12px; border-radius: 8px; margin: 12px 0; }
-    ul { padding-right: 20px; }
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --income: #15803d;
+      --income-bg: #dcfce7;
+      --expense: #b91c1c;
+      --expense-bg: #fee2e2;
+      --accent: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 1.45rem;
+      text-align: center;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      padding: 12px 10px;
+      border-radius: 12px;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .income-text {
+      color: var(--income);
+    }
+
+    .expense-text {
+      color: var(--expense);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--expense);
+      border: 1px solid #fecaca;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-btn {
+      flex: 1;
+      min-width: 90px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      background: #f8fafc;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tx-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .tx-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .tx-main {
+      flex: 1;
+    }
+
+    .tx-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-income {
+      background: var(--income-bg);
+      color: var(--income);
+    }
+
+    .badge-expense {
+      background: var(--expense-bg);
+      color: var(--expense);
+    }
+
+    .badge-cat {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .tx-amount {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .tx-note {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .tx-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .delete-btn {
+      width: auto;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      background: #fff5f5;
+      color: var(--expense);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px 8px;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 520px) {
+      .summary-grid,
+      .form-grid,
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
-  <h2>برنامج إدارة الدخل والمصروفات</h2>
+  <div class="container">
+    <h1>برنامج إدارة الدخل والمصروفات</h1>
 
-  <div class="summary">
-    <p>إجمالي الدخل: <strong id="income">0</strong></p>
-    <p>إجمالي المصروفات: <strong id="expense">0</strong></p>
-    <p>الرصيد الحالي: <strong id="balance">0</strong></p>
+    <section class="card">
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="stat-label">إجمالي الدخل</div>
+          <div id="totalIncome" class="stat-value income-text">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">إجمالي المصروفات</div>
+          <div id="totalExpense" class="stat-value expense-text">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">الرصيد الحالي</div>
+          <div id="currentBalance" class="stat-value">0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <form id="txForm" class="form-grid">
+        <div>
+          <label for="txType">نوع العملية</label>
+          <select id="txType">
+            <option value="income">إضافة دخل</option>
+            <option value="expense">إضافة مصروف</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="txCategory">التصنيف</label>
+          <select id="txCategory">
+            <option value="راتب">راتب</option>
+            <option value="مكافأة / إضافي">مكافأة / إضافي</option>
+            <option value="طعام وشراب">طعام وشراب</option>
+            <option value="فواتير">فواتير</option>
+            <option value="مواصلات">مواصلات</option>
+            <option value="تسوق">تسوق</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="txAmount">المبلغ</label>
+          <input id="txAmount" type="number" step="any" min="0.01" placeholder="مثال: 250" required />
+        </div>
+
+        <div>
+          <label for="txDate">التاريخ</label>
+          <input id="txDate" type="date" required />
+        </div>
+
+        <div class="full-width">
+          <label for="txNote">ملاحظة (اختياري)</label>
+          <input id="txNote" type="text" placeholder="مثال: غداء، فاتورة كهرباء، راتب..." />
+        </div>
+
+        <div class="full-width">
+          <button type="submit" class="btn-primary">حفظ العملية</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="controls-row">
+        <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+        <button type="button" class="filter-btn" data-filter="income">الدخل</button>
+        <button type="button" class="filter-btn" data-filter="expense">المصروفات</button>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <input id="searchInput" type="search" placeholder="ابحث في الملاحظات أو التصنيفات..." />
+      </div>
+
+      <ul id="txList" class="tx-list"></ul>
+    </section>
+
+    <section class="card">
+      <div class="tools-grid">
+        <button type="button" id="exportBtn" class="btn-secondary">تصدير نسخة</button>
+        <button type="button" id="importBtn" class="btn-secondary">استيراد نسخة</button>
+        <button type="button" id="clearAllBtn" class="btn-danger-outline">مسح الكل</button>
+      </div>
+      <input id="importFileInput" type="file" accept="application/json" style="display: none;" />
+    </section>
   </div>
 
-  <select id="type">
-    <option value="income">إضافة دخل</option>
-    <option value="expense">إضافة مصروف</option>
-  </select>
-  <input id="amount" type="number" placeholder="المبلغ" />
-  <input id="note" type="text" placeholder="ملاحظة (اختياري)" />
-  <button onclick="addItem()">حفظ العملية</button>
-
-  <h3>العمليات المسجلة</h3>
-  <ul id="list"></ul>
-
   <script>
-    let items = JSON.parse(localStorage.getItem("expenses_v1") || "[]");
+    const STORAGE_KEY = "personal_expenses_v2_data";
 
-    function render() {
-      const income = items.filter(i => i.type === "income").reduce((s, i) => s + i.amount, 0);
-      const expense = items.filter(i => i.type === "expense").reduce((s, i) => s + i.amount, 0);
-      document.getElementById("income").textContent = income;
-      document.getElementById("expense").textContent = expense;
-      document.getElementById("balance").textContent = income - expense;
+    let transactions = loadTransactions();
+    let currentFilter = "all";
 
-      const list = document.getElementById("list");
-      list.innerHTML = "";
-      items.slice().reverse().forEach(i => {
-        const li = document.createElement("li");
-        li.textContent = `${i.type === "income" ? "دخل" : "مصروف"}: ${i.amount} ${i.note ? "- " + i.note : ""}`;
-        list.appendChild(li);
-      });
-      localStorage.setItem("expenses_v1", JSON.stringify(items));
+    const txForm = document.getElementById("txForm");
+    const txTypeEl = document.getElementById("txType");
+    const txCategoryEl = document.getElementById("txCategory");
+    const txAmountEl = document.getElementById("txAmount");
+    const txDateEl = document.getElementById("txDate");
+    const txNoteEl = document.getElementById("txNote");
+    const txListEl = document.getElementById("txList");
+    const searchInputEl = document.getElementById("searchInput");
+
+    const totalIncomeEl = document.getElementById("totalIncome");
+    const totalExpenseEl = document.getElementById("totalExpense");
+    const currentBalanceEl = document.getElementById("currentBalance");
+
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importFileInput = document.getElementById("importFileInput");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+
+    function setTodayDate() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      txDateEl.value = `${yyyy}-${mm}-${dd}`;
     }
 
-    function addItem() {
-      const type = document.getElementById("type").value;
-      const amount = parseFloat(document.getElementById("amount").value);
-      const note = document.getElementById("note").value.trim();
-      if (!amount || amount <= 0) return;
-      items.push({ type, amount, note });
-      document.getElementById("amount").value = "";
-      document.getElementById("note").value = "";
+    function loadTransactions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.error("خطأ في قراءة البيانات:", e);
+      }
+      return [];
+    }
+
+    function saveTransactions() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    }
+
+    function formatNumber(num) {
+      return Number(num || 0).toLocaleString("en-US", {
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function render() {
+      let incomeSum = 0;
+      let expenseSum = 0;
+
+      for (const item of transactions) {
+        const amount = Number(item.amount) || 0;
+        if (item.type === "income") {
+          incomeSum += amount;
+        } else if (item.type === "expense") {
+          expenseSum += amount;
+        }
+      }
+
+      const balance = incomeSum - expenseSum;
+      totalIncomeEl.textContent = formatNumber(incomeSum);
+      totalExpenseEl.textContent = formatNumber(expenseSum);
+      currentBalanceEl.textContent = formatNumber(balance);
+      currentBalanceEl.className = "stat-value " + (balance < 0 ? "expense-text" : "income-text");
+
+      const query = searchInputEl.value.trim().toLowerCase();
+
+      const filtered = transactions.filter((item) => {
+        if (currentFilter !== "all" && item.type !== currentFilter) {
+          return false;
+        }
+        if (query) {
+          const noteMatch = (item.note || "").toLowerCase().includes(query);
+          const catMatch = (item.category || "").toLowerCase().includes(query);
+          return noteMatch || catMatch;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        txListEl.innerHTML = `<li class="empty-state">لا توجد عمليات مطابقة للعرض حالياً.</li>`;
+        return;
+      }
+
+      txListEl.innerHTML = filtered
+        .map((item) => {
+          const isIncome = item.type === "income";
+          const sign = isIncome ? "+" : "-";
+          const badgeClass = isIncome ? "badge-income" : "badge-expense";
+          const typeLabel = isIncome ? "دخل" : "مصروف";
+          const amountClass = isIncome ? "income-text" : "expense-text";
+
+          return `
+            <li class="tx-item">
+              <div class="tx-main">
+                <div class="tx-top">
+                  <span class="badge ${badgeClass}">${typeLabel}</span>
+                  <span class="badge badge-cat">${escapeHtml(item.category || "أخرى")}</span>
+                  <span class="tx-amount ${amountClass}">${sign}${formatNumber(item.amount)}</span>
+                </div>
+                ${item.note ? `<div class="tx-note">${escapeHtml(item.note)}</div>` : ""}
+                <div class="tx-date">${escapeHtml(item.date || "")}</div>
+              </div>
+              <button type="button" class="delete-btn" onclick="deleteTransaction('${item.id}')">حذف</button>
+            </li>
+          `;
+        })
+        .join("");
+    }
+
+    function deleteTransaction(id) {
+      transactions = transactions.filter((item) => item.id !== id);
+      saveTransactions();
       render();
     }
 
+    window.deleteTransaction = deleteTransaction;
+
+    txForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const amount = parseFloat(txAmountEl.value);
+      if (isNaN(amount) || amount <= 0) return;
+
+      const newTx = {
+        id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
+        type: txTypeEl.value,
+        category: txCategoryEl.value,
+        amount: amount,
+        date: txDateEl.value,
+        note: txNoteEl.value.trim()
+      };
+
+      transactions.unshift(newTx);
+      saveTransactions();
+      render();
+
+      txAmountEl.value = "";
+      txNoteEl.value = "";
+      setTodayDate();
+      txAmountEl.focus();
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    searchInputEl.addEventListener("input", render);
+
+    exportBtn.addEventListener("click", () => {
+      const dataStr = JSON.stringify(transactions, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `expenses-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importBtn.addEventListener("click", () => {
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (!Array.isArray(imported)) {
+            alert("ملف النسخة الاحتياطية غير صالح.");
+            return;
+          }
+          transactions = imported;
+          saveTransactions();
+          render();
+          alert("تم استيراد البيانات بنجاح.");
+        } catch (err) {
+          alert("تعذر قراءة الملف.");
+        }
+      };
+      reader.readAsText(file);
+      importFileInput.value = "";
+    });
+
+    clearAllBtn.addEventListener("click", () => {
+      if (transactions.length === 0) return;
+      const confirmed = confirm("هل أنت متأكد من حذف جميع العمليات المسجلة؟");
+      if (confirmed) {
+        transactions = [];
+        saveTransactions();
+        render();
+      }
+    });
+
+    setTodayDate();
     render();
   </script>
 </body>
