@@ -273,6 +273,10 @@
       }
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
 </head>
 <body>
   <div class="container">
@@ -355,10 +359,17 @@
 
     <section class="card">
       <div class="tools-grid">
-        <button type="button" id="exportBtn" class="btn-secondary">تصدير نسخة</button>
-        <button type="button" id="importBtn" class="btn-secondary">استيراد نسخة</button>
-        <button type="button" id="clearAllBtn" class="btn-danger-outline">مسح الكل</button>
+  <button type="button" id="exportBtn" class="btn-secondary">نسخة احتياطية</button>
+
+  <button type="button" id="excelBtn" class="btn-secondary">📊 Excel</button>
+
+  <button type="button" id="pdfBtn" class="btn-secondary">📄 PDF</button>
+
+  <button type="button" id="importBtn" class="btn-secondary">استيراد</button>
+
+  <button type="button" id="clearAllBtn" class="btn-danger-outline">مسح الكل</button>
       </div>
+      
       <input id="importFileInput" type="file" accept="application/json" style="display: none;" />
     </section>
   </div>
@@ -387,7 +398,9 @@
     const importBtn = document.getElementById("importBtn");
     const importFileInput = document.getElementById("importFileInput");
     const clearAllBtn = document.getElementById("clearAllBtn");
-
+const excelBtn = document.getElementById("excelBtn");
+const pdfBtn = document.getElementById("pdfBtn");
+    
     function setTodayDate() {
       const today = new Date();
       const yyyy = today.getFullYear();
@@ -581,7 +594,60 @@
         render();
       }
     });
+excelBtn.addEventListener("click", () => {
 
+  const data = transactions.map(item => ({
+    النوع: item.type === "income" ? "دخل" : "مصروف",
+    التصنيف: item.category,
+    المبلغ: item.amount,
+    التاريخ: item.date,
+    الملاحظة: item.note
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(data);
+
+  const wb = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    wb,
+    ws,
+    "العمليات"
+  );
+
+  XLSX.writeFile(
+    wb,
+    "تقرير_الدخل_والمصروفات.xlsx"
+  );
+
+});
+
+
+pdfBtn.addEventListener("click", () => {
+
+  const { jsPDF } = window.jspdf;
+
+  const doc = new jsPDF();
+
+  doc.text("Expense Report", 20, 20);
+
+  let y = 35;
+
+  transactions.forEach(item => {
+
+    doc.text(
+      `${item.date} | ${item.category} | ${item.amount}`,
+      20,
+      y
+    );
+
+    y += 10;
+
+  });
+
+  doc.save("expenses-report.pdf");
+
+});
+    
     setTodayDate();
     render();
   </script>
